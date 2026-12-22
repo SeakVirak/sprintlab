@@ -1,0 +1,109 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ProjectCriticality;
+use App\Enums\ProjectProfile;
+use App\Enums\ProjectStatus;
+use App\Enums\UserRole;
+use Database\Factories\ProjectFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+#[Fillable([
+    'key',
+    'name',
+    'objective',
+    'team_size',
+    'duration_weeks',
+    'has_external_customer',
+    'has_contract',
+    'criticality',
+    'profile',
+])]
+class Project extends Model
+{
+    /** @use HasFactory<ProjectFactory> */
+    use HasFactory;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'team_size' => 'integer',
+            'duration_weeks' => 'integer',
+            'has_external_customer' => 'boolean',
+            'has_contract' => 'boolean',
+            'criticality' => ProjectCriticality::class,
+            'suggested_profile' => ProjectProfile::class,
+            'profile' => ProjectProfile::class,
+            'status' => ProjectStatus::class,
+        ];
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function members(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    public function usesSprints(): bool
+    {
+        return $this->profile->usesSprints();
+    }
+
+    public function isDraft(): bool
+    {
+        return $this->status === ProjectStatus::Draft;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === ProjectStatus::Active;
+    }
+
+    public function hasOverriddenProfile(): bool
+    {
+        return $this->profile !== $this->suggested_profile;
+    }
+
+    public function hasMember(User $user): bool
+    {
+        if ($this->relationLoaded('members')) {
+            return $this->members->contains('id', $user->id);
+        }
+
+        return $this->members()->whereKey($user->id)->exists();
+    }
+
+    /**
+     * Scope projects visible to the given user, matching ProjectPolicy::view().
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->hasRole(UserRole::Admin)) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $subQuery) use ($user) {
+            if ($user->hasRole(UserRole::PM)) {
+                $subQuery->where('created_by', $user->id)
+                    ->orWhereHas('members', fn (Builder $members) => $members->whereKey($user->id));
+
+                return;
+            }
+
+            $subQuery->whereHas('members', fn (Builder $members) => $members->whereKey($user->id));
+        });
+    }
+}

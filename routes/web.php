@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectMemberController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -18,4 +20,11 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::resource('projects', ProjectController::class)->except(['destroy']);
+    Route::post('/projects/{project}/activate', [ProjectController::class, 'activate'])->name('projects.activate');
+    Route::patch('/projects/{project}/profile', [ProjectController::class, 'updateProfile'])->name('projects.profile.update');
+    Route::get('/projects/{project}/sprints', [ProjectController::class, 'sprints'])->name('projects.sprints');
+    Route::post('/projects/{project}/members', [ProjectMemberController::class, 'store'])->name('projects.members.store');
+    Route::delete('/projects/{project}/members/{user}', [ProjectMemberController::class, 'destroy'])->name('projects.members.destroy');
 });

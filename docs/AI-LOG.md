@@ -27,3 +27,26 @@ Record each AI session here (goal, prompt, what the agent did, and what you fixe
   - Added `tests/Feature/Auth/AuthenticationTest.php`, `tests/Unit/UserRoleTest.php`, and updated `tests/Feature/ExampleTest.php`.
   - Ran `php artisan migrate:fresh --seed`, `vendor/bin/pint` (passed), and `php artisan test` (18 tests, 86 assertions passed).
 - **What I fixed or rejected:**
+
+---
+
+## PMS-2 — Projects, profile suggestion, membership, and policies
+
+- **Date:** 2026-12-22
+- **Branch:** `PMS-2-projects` (fast-forwarded onto `PMS-1-auth-roles`)
+- **Goal:** Implement project creation/editing, server-side profile suggestion (`Lite`, `Standard`, `Formal`), Draft→Active lifecycle, hiding Sprints for Lite projects, `project_user` membership, `ProjectPolicy`, demo seed data, and automated tests.
+- **Prompt:**
+  > `/plan` → Selected PMS-2 (Projects & profile suggestion) based on `PMS-1-auth-roles`, approved `pms-2-projects-plan.md` with default visibility, immutable project keys, and suggestion recalculation on edit.
+- **What the agent did:**
+  - Fast-forwarded `PMS-2-projects` onto `PMS-1-auth-roles` (`d424216`).
+  - Added enums `ProjectCriticality`, `ProjectProfile` (with `usesSprints()`), and `ProjectStatus`.
+  - Added `app/Services/ProjectProfileSuggester.php` with `suggest()` and `reason()`.
+  - Created migrations for `projects` and `project_user`, `app/Models/Project.php` (with `scopeVisibleTo()` and guarded fillable fields), `User` relationships, `ProjectFactory`, and idempotent `ProjectSeeder` (`TMP` Formal/Active and `LIT` Lite/Draft).
+  - Created `ProjectPolicy`, 4 Form Requests (`StoreProjectRequest`, `UpdateProjectRequest`, `UpdateProjectProfileRequest`, `AddProjectMemberRequest`), `ProjectController`, `ProjectMemberController`, and project routes in `routes/web.php`.
+  - Updated `layouts/app.blade.php` and `dashboard.blade.php`, and created `projects/` views (`_nav`, `index`, `create`, `edit`, `show`, `sprints`) with live profile preview JS and hidden Sprints tab for Lite projects.
+  - Added `ProjectEnumsTest`, `ProjectProfileSuggesterTest`, and `ProjectTest` (including N+1 query count check).
+- **What I fixed or rejected:**
+  - Added a **Standard** demo project (`STD`) in `ProjectSeeder` so Formal (`TMP`), Standard (`STD`), and Lite (`LIT`) are all seeded with members (Dev/QA excluded from `LIT` to demo `403` access).
+  - Added Tailwind CSS utility classes across all project Blade views (`_nav`, `index`, `create`, `edit`, `show`, `sprints`, `dashboard`, `layouts/app`) so they render cleanly both with and without built Vite assets.
+  - Expanded `ProjectTest` to explicitly assert `403` for non-member Dev/QA across `show`, `edit`, `update`, `profile`, `activate`, and `sprints`, verify `"New project"` visibility per role, and check top-nav `Dashboard` / `Projects` links.
+
