@@ -1,11 +1,10 @@
 # SprintLab
 
-A project management app for student software teams, built with Laravel and PostgreSQL.
+A project management app for student software teams, built with Laravel and SQLite.
 
 ## Requirements
 
-PHP 8.3+ (with `pdo_pgsql` and `pgsql` extensions), Composer, Node.js and Git.
-PostgreSQL 15+ (running locally or via Docker)
+PHP 8.3+ (with pdo_sqlite and sqlite3 extensions), Composer, Node.js and Git. 
 
 ## Install
 
