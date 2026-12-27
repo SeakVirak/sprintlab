@@ -5,12 +5,14 @@ namespace App\Models;
 use App\Enums\ItemPriority;
 use App\Enums\ItemStatus;
 use App\Enums\ItemType;
+use App\Enums\SprintStatus;
 use Database\Factories\BacklogItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
@@ -52,6 +54,7 @@ class BacklogItem extends Model
             'order' => 'integer',
             'started_at' => 'datetime',
             'done_at' => 'datetime',
+            'blocked_at' => 'datetime',
             'reopened_count' => 'integer',
         ];
     }
@@ -79,6 +82,16 @@ class BacklogItem extends Model
     public function isBlocked(): bool
     {
         return $this->blocked_reason !== null;
+    }
+
+    /**
+     * An item that belongs to a completed sprint is read-only everywhere.
+     */
+    public function inCompletedSprint(): bool
+    {
+        return $this->sprints()
+            ->where('status', SprintStatus::Completed->value)
+            ->exists();
     }
 
     public function ageInWorkingDays(): int
@@ -115,9 +128,50 @@ class BacklogItem extends Model
         return (int) $this->blocked_at->diffInDays(now(), false);
     }
 
+    /**
+     * Working days (Mon-Fri) the item has been blocked.
+     */
+    public function daysBlockedInWorkingDays(): int
+    {
+        if (! $this->blocked_at) {
+            return 0;
+        }
+
+        $from = $this->blocked_at->startOfDay();
+        $to = now()->startOfDay();
+
+        $days = 0;
+        $current = clone $from;
+
+        while ($current <= $to) {
+            if ($current->dayOfWeek >= 1 && $current->dayOfWeek <= 5) {
+                $days++;
+            }
+
+            $current->addDay();
+        }
+
+        return max(0, $days);
+    }
+
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function sprints(): BelongsToMany
+    {
+        return $this->belongsToMany(Sprint::class, 'sprint_item')
+            ->withPivot('order')
+            ->using(SprintItem::class)
+            ->withTimestamps();
+    }
+
+    public function activeSprint(): ?Sprint
+    {
+        return $this->sprints()
+            ->whereIn('status', [SprintStatus::Planned->value, SprintStatus::Active->value])
+            ->first();
     }
 
     public function creator(): BelongsTo

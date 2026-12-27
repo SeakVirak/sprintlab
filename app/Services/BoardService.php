@@ -8,11 +8,18 @@ use App\Models\BoardMoveHistory;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class BoardService
 {
     public function moveItem(BacklogItem $item, string $newStatus, User $user): void
     {
+        if ($item->inCompletedSprint()) {
+            throw ValidationException::withMessages([
+                'status' => 'Items in a completed sprint are read-only.',
+            ]);
+        }
+
         if ($item->status->value === $newStatus) {
             return;
         }

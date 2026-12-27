@@ -5,6 +5,7 @@ namespace Tests\Feature\Board;
 use App\Enums\ItemPriority;
 use App\Enums\ItemStatus;
 use App\Enums\ItemType;
+use App\Enums\SprintStatus;
 use App\Models\BacklogItem;
 use App\Models\BoardMoveHistory;
 use App\Models\Project;
@@ -271,6 +272,29 @@ class BoardTest extends TestCase
             'backlog_item_id' => $this->doneItem->id,
             'from_status' => ItemStatus::Done->value,
             'to_status' => ItemStatus::Review->value,
+        ]);
+    }
+
+    /** Moving an item that belongs to a completed sprint is rejected (read-only). */
+    public function test_move_item_in_completed_sprint_is_rejected(): void
+    {
+        $sprint = $this->project->sprints()->create([
+            'name' => 'Completed Sprint',
+            'start_date' => '2027-01-02',
+            'end_date' => '2027-01-15',
+            'status' => SprintStatus::Completed,
+        ]);
+        $sprint->items()->attach($this->todoItem->id, ['order' => 0]);
+
+        $this->actingAs($this->pm)
+            ->patch(route('projects.backlog.move', [$this->project, $this->todoItem]), [
+                'status' => ItemStatus::Todo->value,
+            ])
+            ->assertStatus(302); // validation error redirect
+
+        $this->assertSame(ItemStatus::Todo->value, $this->todoItem->fresh()->status->value);
+        $this->assertDatabaseMissing('board_move_histories', [
+            'backlog_item_id' => $this->todoItem->id,
         ]);
     }
 

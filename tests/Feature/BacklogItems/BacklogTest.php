@@ -5,6 +5,7 @@ namespace Tests\Feature\BacklogItems;
 use App\Enums\ItemPriority;
 use App\Enums\ItemStatus;
 use App\Enums\ItemType;
+use App\Enums\SprintStatus;
 use App\Models\BacklogItem;
 use App\Models\Project;
 use App\Models\User;
@@ -241,6 +242,28 @@ class BacklogTest extends TestCase
             ->assertRedirect(route('projects.backlog', $this->project));
 
         $this->assertSame('Edited by assignee', $item->fresh()->title);
+    }
+
+    /** Updating an item that belongs to a completed sprint is rejected (read-only). */
+    public function test_update_item_in_completed_sprint_is_rejected(): void
+    {
+        $item = $this->createItem('Updatable', ['created_by' => $this->pm->id]);
+
+        $sprint = $this->project->sprints()->create([
+            'name' => 'Completed Sprint',
+            'start_date' => '2027-01-02',
+            'end_date' => '2027-01-15',
+            'status' => SprintStatus::Completed,
+        ]);
+        $sprint->items()->attach($item->id, ['order' => 0]);
+
+        $this->actingAs($this->pm)
+            ->patch(route('projects.backlog.update', [$this->project, $item]), [
+                'title' => 'Edited after completion',
+            ])
+            ->assertForbidden();
+
+        $this->assertSame('Updatable', $item->fresh()->title);
     }
 
     /** Reorder saves order and rejects items from another project. */

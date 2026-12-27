@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ProjectCriticality;
 use App\Enums\ProjectProfile;
 use App\Enums\ProjectStatus;
+use App\Enums\SprintStatus;
 use App\Enums\UserRole;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'key',
@@ -58,6 +60,23 @@ class Project extends Model
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    public function sprints(): HasMany
+    {
+        return $this->hasMany(Sprint::class);
+    }
+
+    public function backlogItems(): HasMany
+    {
+        return $this->hasMany(BacklogItem::class)->ordered();
+    }
+
+    public function activeSprint(): ?Sprint
+    {
+        return $this->sprints()
+            ->where('status', SprintStatus::Active->value)
+            ->first();
     }
 
     public function usesSprints(): bool

@@ -3,12 +3,15 @@
 namespace Tests\Unit\Board;
 
 use App\Enums\ItemStatus;
+use App\Enums\SprintStatus;
 use App\Models\BacklogItem;
 use App\Models\Project;
+use App\Models\Sprint;
 use App\Models\User;
 use App\Services\BoardService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class BoardServiceTest extends TestCase
@@ -163,5 +166,28 @@ class BoardServiceTest extends TestCase
         $service = new BoardService;
 
         $this->assertFalse($service->isColumnOverLimit($this->project, ItemStatus::Done->value));
+    }
+
+    /** Moving an item that belongs to a completed sprint is rejected (read-only). */
+    public function test_move_rejects_items_in_completed_sprint(): void
+    {
+        $service = new BoardService;
+
+        $sprint = $this->project->sprints()->create([
+            'name' => 'Completed Sprint',
+            'start_date' => '2027-01-02',
+            'end_date' => '2027-01-15',
+            'status' => SprintStatus::Completed,
+        ]);
+        $sprint->items()->attach($this->item->id, ['order' => 0]);
+
+        $this->expectException(ValidationException::class);
+        $service->moveItem($this->item, ItemStatus::Done->value, $this->pm);
+
+        $this->item->refresh();
+        $this->assertSame(ItemStatus::Todo->value, $this->item->status->value);
+        $this->assertDatabaseMissing('board_move_histories', [
+            'backlog_item_id' => $this->item->id,
+        ]);
     }
 }

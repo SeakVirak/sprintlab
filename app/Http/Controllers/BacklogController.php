@@ -62,6 +62,10 @@ class BacklogController extends Controller
             abort(404);
         }
 
+        if ($backlog_item->inCompletedSprint()) {
+            abort(403, 'Completed sprints are read-only.');
+        }
+
         $validated = $request->validated();
 
         $backlog_item->update($validated);
