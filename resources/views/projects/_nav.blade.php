@@ -21,4 +21,11 @@
     >
         Backlog
     </a>
+
+    <a
+        href="{{ route('projects.board', $project) }}"
+        class="tab -mb-px border-b-2 px-3.5 py-2 text-sm {{ request()->routeIs('projects.board') ? 'tab-active border-indigo-600 font-semibold text-indigo-600' : 'border-transparent font-medium text-slate-500 hover:text-slate-900' }}"
+    >
+        Board
+    </a>
 </nav>

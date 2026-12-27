@@ -27,6 +27,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'parent_id',
     'order',
     'created_by',
+    'started_at',
+    'done_at',
+    'reopened_count',
+    'blocked_reason',
+    'blocked_by',
+    'blocked_at',
 ])]
 class BacklogItem extends Model
 {
@@ -44,7 +50,69 @@ class BacklogItem extends Model
             'status' => ItemStatus::class,
             'story_points' => 'integer',
             'order' => 'integer',
+            'started_at' => 'datetime',
+            'done_at' => 'datetime',
+            'reopened_count' => 'integer',
         ];
+    }
+
+    public function moveHistory(): HasMany
+    {
+        return $this->hasMany(BoardMoveHistory::class)->latest('id');
+    }
+
+    public function blockedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'blocked_by');
+    }
+
+    public function scopeBlocked(Builder $query): Builder
+    {
+        return $query->whereNotNull('blocked_reason');
+    }
+
+    public function scopeInStatus(Builder $query, string $status): Builder
+    {
+        return $query->where('status', $status);
+    }
+
+    public function isBlocked(): bool
+    {
+        return $this->blocked_reason !== null;
+    }
+
+    public function ageInWorkingDays(): int
+    {
+        $startedAt = $this->started_at ?? $this->created_at;
+
+        if (! $startedAt) {
+            return 0;
+        }
+
+        $from = $startedAt->startOfDay();
+        $to = now()->startOfDay();
+
+        $days = 0;
+        $current = clone $from;
+
+        while ($current <= $to) {
+            if ($current->dayOfWeek >= 1 && $current->dayOfWeek <= 5) {
+                $days++;
+            }
+
+            $current->addDay();
+        }
+
+        return max(0, $days);
+    }
+
+    public function daysBlocked(): int
+    {
+        if (! $this->blocked_at) {
+            return 0;
+        }
+
+        return (int) $this->blocked_at->diffInDays(now(), false);
     }
 
     public function project(): BelongsTo

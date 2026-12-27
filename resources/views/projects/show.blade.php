@@ -52,6 +52,9 @@
             <a href="{{ route('projects.index') }}" class="btn btn-outline inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
                 All projects
             </a>
+            <a href="{{ route('projects.board', $project) }}" class="btn btn-outline inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                Board
+            </a>
         </div>
     </div>
 
@@ -124,6 +127,45 @@
                     Update profile
                 </button>
             </form>
+        @endcan
+    </div>
+
+    <div class="card mb-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="mb-3 text-base font-bold text-slate-900">WIP limits</h2>
+        <p class="mb-4 text-sm text-slate-600">
+            Set the maximum number of items allowed in each board column. Leave blank for no limit.
+            Columns over the limit are highlighted on the board.
+        </p>
+
+        @can('update', $project)
+            <form method="POST" action="{{ route('projects.wip.update', $project) }}" class="grid grid-cols-1 gap-4 sm:grid-cols-4">
+                @csrf
+                @method('PATCH')
+
+                @foreach (['todo' => 'To do', 'in_progress' => 'In progress', 'review' => 'Review'] as $column => $label)
+                    <div class="field">
+                        <label for="wip_{{ $column }}" class="mb-1.5 block text-sm font-medium text-slate-700">{{ $label }}</label>
+                        <input id="wip_{{ $column }}" name="{{ $column }}" type="number" min="0"
+                            value="{{ old($column) ?? ($project->wip_limits[$column] ?? '') }}"
+                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                @endforeach
+
+                <div class="col-span-4 actions">
+                    <button type="submit" class="btn btn-primary-inline inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+                        Save WIP limits
+                    </button>
+                </div>
+            </form>
+        @else
+            <div class="text-sm text-slate-600">
+                Current limits:
+                <ul class="list-disc list-inside mt-1 text-sm text-slate-500">
+                    @foreach (($project->wip_limits ?? []) as $column => $limit)
+                        <li>{{ ucfirst(str_replace('_', ' ', $column)) }}: {{ $limit ?? 'No limit' }}</li>
+                    @endforeach
+                </ul>
+            </div>
         @endcan
     </div>
 

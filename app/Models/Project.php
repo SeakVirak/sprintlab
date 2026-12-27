@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
     'has_contract',
     'criticality',
     'profile',
+    'wip_limits',
 ])]
 class Project extends Model
 {
@@ -45,6 +46,7 @@ class Project extends Model
             'suggested_profile' => ProjectProfile::class,
             'profile' => ProjectProfile::class,
             'status' => ProjectStatus::class,
+            'wip_limits' => 'array',
         ];
     }
 
@@ -85,6 +87,22 @@ class Project extends Model
         }
 
         return $this->members()->whereKey($user->id)->exists();
+    }
+
+    public function defaultWipLimits(): array
+    {
+        return [];
+    }
+
+    public function wipLimit(string $status): ?int
+    {
+        $limits = $this->wip_limits ?? $this->defaultWipLimits();
+
+        if (is_string($limits)) {
+            $limits = json_decode($limits, true) ?? [];
+        }
+
+        return array_key_exists($status, $limits) ? (int) $limits[$status] : null;
     }
 
     /**
