@@ -8,6 +8,7 @@ Record each AI session here (goal, prompt, what the agent did, and what you fixe
 
 - **Date:** 2026-12-22
 - **Branch:** `PMS-1-auth-roles`
+- **Status:** In review (awaiting teammate review and merge)
 - **Goal:** Implement authentication (login/logout), the `UserRole` enum (`Admin`, `PM`, `Product Owner`, `Developer`, `QA`), a role migration, updated factory and demo seeder (one user per role), and automated tests while leaving project policies for PMS-2+.
 - **Prompt:**
   > Ticket PMS-1. Read @AGENTS.md and section 2A of @docs/assignment.md. Build login, logout and a role enum (Admin, PM, Product Owner, Developer, QA). Add a factory and a seeder with one demo user per role, and tests for login and logout. Leave project policies for the next ticket. Show me the plan first.
@@ -30,11 +31,12 @@ Record each AI session here (goal, prompt, what the agent did, and what you fixe
 
 ---
 
-## PMS-2 — Projects, profile suggestion, membership, and policies
+## PMS-2 — Projects, profile suggestion, membership, policies, and Week 1 documentation
 
-- **Date:** 2026-12-22
+- **Date:** 2026-12-22 (implementation); 2026-12-26 (documentation)
 - **Branch:** `PMS-2-projects` (fast-forwarded onto `PMS-1-auth-roles`)
-- **Goal:** Implement project creation/editing, server-side profile suggestion (`Lite`, `Standard`, `Formal`), Draft→Active lifecycle, hiding Sprints for Lite projects, `project_user` membership, `ProjectPolicy`, demo seed data, and automated tests.
+- **Status:** In review (awaiting teammate review and merge)
+- **Goal:** Implement project creation/editing, server-side profile suggestion (`Lite`, `Standard`, `Formal`), Draft→Active lifecycle, hiding Sprints for Lite projects, `project_user` membership, `ProjectPolicy`, demo seed data, automated tests, and Week 1 documentation (`docs/database.md` and `docs/backlog.md`).
 - **Prompt:**
   > `/plan` → Selected PMS-2 (Projects & profile suggestion) based on `PMS-1-auth-roles`, approved `pms-2-projects-plan.md` with default visibility, immutable project keys, and suggestion recalculation on edit.
 - **What the agent did:**
@@ -45,8 +47,6 @@ Record each AI session here (goal, prompt, what the agent did, and what you fixe
   - Created `ProjectPolicy`, 4 Form Requests (`StoreProjectRequest`, `UpdateProjectRequest`, `UpdateProjectProfileRequest`, `AddProjectMemberRequest`), `ProjectController`, `ProjectMemberController`, and project routes in `routes/web.php`.
   - Updated `layouts/app.blade.php` and `dashboard.blade.php`, and created `projects/` views (`_nav`, `index`, `create`, `edit`, `show`, `sprints`) with live profile preview JS and hidden Sprints tab for Lite projects.
   - Added `ProjectEnumsTest`, `ProjectProfileSuggesterTest`, and `ProjectTest` (including N+1 query count check).
+  - **2026-12-26 documentation session:** Created `docs/database.md` (Mermaid ER diagram matching real migrations, table definitions, indexes, relationships, migration list) and `docs/backlog.md` (Week 1 tickets PMS-1 through PMS-7 with acceptance criteria and statuses; PMS-1/PMS-2 marked In review, PMS-3 through PMS-7 marked To do). Ran `php artisan test` (46 passed) and `vendor/bin/pint --test` (passed).
 - **What I fixed or rejected:**
-  - Added a **Standard** demo project (`STD`) in `ProjectSeeder` so Formal (`TMP`), Standard (`STD`), and Lite (`LIT`) are all seeded with members (Dev/QA excluded from `LIT` to demo `403` access).
-  - Added Tailwind CSS utility classes across all project Blade views (`_nav`, `index`, `create`, `edit`, `show`, `sprints`, `dashboard`, `layouts/app`) so they render cleanly both with and without built Vite assets.
-  - Expanded `ProjectTest` to explicitly assert `403` for non-member Dev/QA across `show`, `edit`, `update`, `profile`, `activate`, and `sprints`, verify `"New project"` visibility per role, and check top-nav `Dashboard` / `Projects` links.
-
+  - Changed PMS-1 and PMS-2 from Done to In review, moved the docs work under PMS-2, and added the missing tickets PMS-3 to PMS-7.

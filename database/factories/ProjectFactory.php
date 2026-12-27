@@ -37,6 +37,7 @@ class ProjectFactory extends Factory
 
         return [
             'key' => $this->uniqueKey(),
+            'next_item_number' => 1,
             'name' => fake()->words(3, true),
             'objective' => fake()->sentence(12),
             'team_size' => $teamSize,

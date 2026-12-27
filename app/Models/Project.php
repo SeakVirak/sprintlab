@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable([
     'key',
+    'next_item_number',
     'name',
     'objective',
     'team_size',
