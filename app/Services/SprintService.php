@@ -122,20 +122,28 @@ class SprintService
             ]);
         }
 
-        $items = $sprint->items->sortBy('order');
+        // Order by the pivot position within the sprint, not the item's backlog
+        // `order` column, so relative order inside the sprint is preserved.
+        $items = $sprint->items->sortBy(fn ($item) => (int) ($item->pivot->order ?? 0));
+        $count = $items->count();
 
-        DB::transaction(function () use ($sprint, $items) {
-            $maxOrder = BacklogItem::query()
+        DB::transaction(function () use ($sprint, $items, $count) {
+            // Shift existing backlog items down to make room at the top.
+            BacklogItem::query()
                 ->forProject($sprint->project)
-                ->max('order') ?? -1;
+                ->whereNotIn('id', $items->modelKeys())
+                ->increment('order', $count);
 
-            $nextOrder = $maxOrder + 1;
+            // Return the sprint's items to the top, keeping their relative order.
+            // Use a separate counter: sortBy() preserves the items' original
+            // array keys, so foreach position would not start at 0.
+            $position = 0;
 
             foreach ($items as $item) {
                 $sprint->items()->detach($item->id);
 
                 $item->update([
-                    'order' => $nextOrder++,
+                    'order' => $position++,
                 ]);
             }
 

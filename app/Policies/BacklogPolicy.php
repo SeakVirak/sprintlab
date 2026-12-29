@@ -24,8 +24,16 @@ class BacklogPolicy
 
     public function update(User $user, BacklogItem $item): bool
     {
-        return $user->hasRole(UserRole::Admin, UserRole::PM, UserRole::ProductOwner)
-            || $item->created_by === $user->id
+        if ($user->hasRole(UserRole::Admin, UserRole::PM)) {
+            return true;
+        }
+
+        // Product Owner can update only items belonging to a project they are a member of.
+        if ($user->hasRole(UserRole::ProductOwner)) {
+            return $item->project->hasMember($user);
+        }
+
+        return $item->created_by === $user->id
             || $item->assignee_id === $user->id;
     }
 

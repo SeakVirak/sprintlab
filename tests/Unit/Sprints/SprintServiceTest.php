@@ -197,8 +197,10 @@ class SprintServiceTest extends TestCase
 
         $service->deletePlannedSprint($sprint);
 
-        $this->assertSame(2, $item1->fresh()->order);
-        $this->assertSame(3, $item2->fresh()->order);
+        // Items return to the TOP of the backlog (orders 0, 1), keeping their
+        // sprint relative order, instead of being appended at the bottom.
+        $this->assertSame(0, $item1->fresh()->order);
+        $this->assertSame(1, $item2->fresh()->order);
         $this->assertDatabaseMissing('sprints', ['id' => $sprint->id]);
     }
 

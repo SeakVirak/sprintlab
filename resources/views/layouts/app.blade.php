@@ -4,114 +4,184 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'SprintLab')</title>
-    @if (file_exists(public_path('build/manifest.json')))
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @else
-        <style>
-            *, *::before, *::after { box-sizing: border-box; }
-            body { margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.5; }
-            a { color: #4f46e5; text-decoration: none; }
-            a:hover { text-decoration: underline; }
-            .nav { display: flex; align-items: center; justify-content: space-between; padding: 0.875rem 1.5rem; background: #ffffff; border-bottom: 1px solid #e2e8f0; gap: 1rem; }
-            .nav-left { display: flex; align-items: center; gap: 1.25rem; }
-            .nav-links { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
-            .nav-link { color: #475569; font-weight: 500; padding: 0.3rem 0.65rem; border-radius: 0.375rem; }
-            .nav-link:hover, .nav-link-active { color: #0f172a; background: #f1f5f9; text-decoration: none; }
-            .brand { font-weight: 700; font-size: 1.125rem; color: #0f172a; text-decoration: none; }
-            .brand:hover { text-decoration: none; }
-            .nav-right { display: flex; align-items: center; gap: 0.75rem; font-size: 0.875rem; }
-            .badge { display: inline-block; padding: 0.125rem 0.55rem; border-radius: 9999px; background: #e0e7ff; color: #3730a3; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
-            .badge-slate { background: #e2e8f0; color: #334155; }
-            .badge-green { background: #dcfce7; color: #166534; }
-            .badge-amber { background: #fef3c7; color: #92400e; }
-            .badge-purple { background: #f3e8ff; color: #6b21a8; }
-            .badge-sky { background: #e0f2fe; color: #075985; }
-            .container { max-width: 64rem; margin: 2.25rem auto; padding: 0 1.25rem; }
-            .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1.5rem 1.75rem; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); margin-bottom: 1.25rem; }
-            .card-narrow { max-width: 26rem; margin: 4rem auto; }
-            .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
-            .page-title { margin: 0; font-size: 1.5rem; font-weight: 700; }
-            .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid transparent; font-size: 0.875rem; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
-            .btn:hover { text-decoration: none; }
-            .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8125rem; }
-            .btn-primary { width: 100%; background: #4f46e5; color: #ffffff; }
-            .btn-primary-inline { background: #4f46e5; color: #ffffff; }
-            .btn-primary:hover, .btn-primary-inline:hover { background: #4338ca; }
-            .btn-success { background: #16a34a; color: #ffffff; }
-            .btn-success:hover { background: #15803d; }
-            .btn-outline { background: #ffffff; color: #334155; border-color: #cbd5e1; }
-            .btn-outline:hover { background: #f1f5f9; }
-            .btn-danger-outline { background: #ffffff; color: #b91c1c; border-color: #fecaca; }
-            .btn-danger-outline:hover { background: #fef2f2; }
-            .field { margin-bottom: 1rem; }
-            .field label { display: block; margin-bottom: 0.375rem; font-size: 0.875rem; font-weight: 500; color: #334155; }
-            .field input[type="email"], .field input[type="password"], .field input[type="text"], .field input[type="number"], .field select, .field textarea { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-size: 0.9375rem; font-family: inherit; background: #ffffff; }
-            .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid #6366f1; outline-offset: 1px; border-color: #6366f1; }
-            .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-            .checkbox-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem; font-size: 0.875rem; color: #475569; }
-            .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 0.5rem; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 0.875rem; }
-            .alert-success { margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 0.5rem; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 0.875rem; }
-            .callout { padding: 1rem; border-radius: 0.5rem; background: #eef2ff; border: 1px solid #c7d2fe; color: #1e1b4b; margin-bottom: 1rem; font-size: 0.875rem; }
-            .tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid #e2e8f0; margin-bottom: 1.25rem; }
-            .tab { padding: 0.5rem 0.9rem; font-size: 0.875rem; font-weight: 500; color: #64748b; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-            .tab:hover { color: #0f172a; text-decoration: none; }
-            .tab-active { color: #4f46e5; border-bottom-color: #4f46e5; font-weight: 600; }
-            table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-            th, td { text-align: left; padding: 0.75rem 0.625rem; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
-            th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; font-weight: 600; }
-            .dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 0; }
-            .dl-grid dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; font-weight: 600; margin-bottom: 0.2rem; }
-            .dl-grid dd { margin: 0; font-size: 0.9375rem; color: #0f172a; }
-            .muted { color: #64748b; font-size: 0.875rem; }
-            .actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-            .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600; }
-            @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } .nav { flex-wrap: wrap; } }
-        </style>
-    @endif
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var KEY = 'sprintlab-theme';
+            var DARK = 'dark';
+
+            function apply(theme) {
+                if (theme === DARK) {
+                    root.setAttribute('data-theme', DARK);
+                } else {
+                    root.removeAttribute('data-theme');
+                }
+                root.style.colorScheme = theme;
+                try {
+                    localStorage.setItem(KEY, theme);
+                } catch (e) {}
+            }
+
+            (function init() {
+                var stored = null;
+                try {
+                    stored = localStorage.getItem(KEY);
+                } catch (e) {}
+                var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches
+                    ? DARK
+                    : 'light');
+                apply(theme);
+            })();
+
+            window.addEventListener('DOMContentLoaded', function () {
+                document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+                    function update() {
+                        var dark = root.hasAttribute('data-theme');
+                        var label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+                        button.setAttribute('aria-label', label);
+                        button.setAttribute('title', label);
+                    }
+
+                    update();
+                    button.addEventListener('click', function () {
+                        var next = root.hasAttribute('data-theme') ? 'light' : 'dark';
+                        apply(next);
+                        update();
+                    });
+                });
+            });
+        })();
+    </script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased">
+<body class="antialiased text-text bg-background min-h-svh">
     @auth
-        <header class="nav flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-3.5">
-            <div class="nav-left flex items-center gap-5">
-                <a href="{{ route('dashboard') }}" class="brand text-lg font-bold text-slate-900">SprintLab</a>
-                <nav class="nav-links flex items-center gap-2 text-sm" aria-label="Main navigation">
-                    <a
-                        href="{{ route('dashboard') }}"
-                        class="nav-link rounded-md px-2.5 py-1 font-medium {{ request()->routeIs('dashboard') ? 'nav-link-active bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
-                    >
-                        Dashboard
-                    </a>
-                    <a
-                        href="{{ route('projects.index') }}"
-                        class="nav-link rounded-md px-2.5 py-1 font-medium {{ request()->routeIs('projects.*') ? 'nav-link-active bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
-                    >
-                        Projects
-                    </a>
-                </nav>
+        <div class="app-shell flex flex-col min-h-svh lg:flex-row lg:min-h-[100svh]">
+
+            <!-- Mobile menu toggle (fixed so it stays reachable while the sidebar is closed) -->
+            <button id="toggle-sidebar" type="button" class="z-40 lg:hidden fixed left-4 top-4 flex h-9 items-center justify-center rounded-lg border border-border bg-card px-3 text-muted text-[13px] font-medium hover:bg-soft" aria-controls="sidebar" aria-expanded="false" aria-label="Show navigation menu">
+                Menu
+            </button>
+
+            <!-- Sidebar: text-only navigation, fixed logo on top, scrollable navigation in the middle, fixed user block at the bottom -->
+            <aside id="sidebar" class="z-30 fixed left-0 top-0 h-[100svh] w-[248px] bg-sidebar p-[20px_12px] shrink-0 transform -translate-x-full transition-transform duration-300 lg:static lg:sticky lg:top-0 lg:translate-x-0 lg:flex-shrink-0 lg:h-[100vh] lg:align-self-start lg:overflow-y-auto lg:relative lg:min-h-[100svh]" aria-label="Main navigation">
+                <div class="flex flex-col h-full gap-[4px]">
+
+                    <!-- Brand -->
+                    <div class="flex items-center justify-between pb-[16px]">
+                        <a href="{{ route('dashboard') }}" class="text-white text-[18px] font-bold no-underline">
+                            SprintLab
+                        </a>
+                        <button data-theme-toggle type="button" class="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-[rgba(148,163,184,0.35)] bg-transparent text-[#C7D2FE] p-0" aria-label="Switch to dark mode" title="Switch to dark mode">
+                            <span class="icon-moon flex items-center justify-center shrink-0"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+                            <span class="icon-sun flex items-center justify-center shrink-0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+                        </button>
+                    </div>
+
+                    <!-- Scrollable navigation -->
+                    <nav class="flex-1 overflow-y-auto shrink-0" aria-label="Main navigation">
+                        <ul role="list" class="space-y-[4px]">
+                            <li>
+                                <x-sidebar-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" label="Dashboard" />
+                            </li>
+                            <li>
+                                <x-sidebar-link :href="route('projects.index')" :active="request()->routeIs('projects.index') || request()->routeIs('projects.create')" label="Projects" />
+                            </li>
+                            <li>
+                                <x-sidebar-link
+                                    :href="$currentProject ? route('projects.attention_feed', $currentProject) : route('projects.index') . '?select_project=1'"
+                                    :active="request()->routeIs('projects.attention_feed')" label="Attention Feed" />
+                            </li>
+
+                            @if ($currentProject)
+                                <li>
+                                    <div class="text-[12px] text-[#A5B4FC] pt-[16px] pb-[4px]">
+                                        {{ $currentProject->name }} ({{ $currentProject->key }})
+                                    </div>
+                                </li>
+                                <li>
+                                    <x-sidebar-link :href="route('projects.backlog', $currentProject)" :active="request()->routeIs('projects.backlog*')" label="Backlog" />
+                                </li>
+                                <li>
+                                    <x-sidebar-link :href="route('projects.board', $currentProject)" :active="request()->routeIs('projects.board')" label="Board" />
+                                </li>
+                                @if ($currentProject->profile->usesSprints())
+                                    <li>
+                                        <x-sidebar-link :href="route('projects.sprints', $currentProject)" :active="request()->routeIs('projects.sprints*')" label="Sprints" />
+                                    </li>
+                                @endif
+                                <li>
+                                    <x-sidebar-link :href="route('projects.bug_reports.create', $currentProject)" :active="request()->routeIs('projects.bug_reports*')" label="Bug Reports" />
+                                </li>
+                            @endif
+                        </ul>
+                    </nav>
+
+                    <!-- Divider above the user block -->
+                    <div class="h-[1px] bg-white/13"></div>
+
+                    <!-- User block (fixed bottom) -->
+                    <div class="shrink-0 sticky bottom-0 bg-sidebar pt-3 pb-4">
+                        <p class="text-white text-sm font-semibold">{{ auth()->user()->name }}</p>
+                        <p class="text-[#A5B4FC] text-[12px] mt-1">{{ auth()->user()->role->label() }}</p>
+                        <x-sidebar-link :href="route('logout')" method="POST" label="Log out" />
+                    </div>
+                </div>
+            </aside>
+
+            <div id="sidebar-backdrop" class="fixed inset-0 z-20 hidden lg:hidden bg-black/50 backdrop-blur-sm" aria-hidden="true"></div>
+
+            <div class="flex-1 min-w-0 min-h-0">
+                <main class="overflow-y-auto min-h-0 pt-8 pb-12 px-4 lg:px-6">
+                    <div class="max-w-[1200px] mx-auto w-full">
+                        @if (session('status'))
+                            <div class="alert-success mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800" role="status">
+                                {{ session('status') }}
+                            </div>
+                        @endif
+
+                        @if ($errors->any())
+                            <div class="alert-error mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+                                @foreach ($errors->all() as $error)
+                                    <div>{{ $error }}</div>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        @yield('content')
+                    </div>
+                </main>
             </div>
-            <div class="nav-right flex items-center gap-3 text-sm">
-                <span class="text-slate-700">{{ auth()->user()->name }}</span>
-                <span class="badge inline-block rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-800">
-                    {{ auth()->user()->role->label() }}
-                </span>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="btn btn-outline rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                        Log out
-                    </button>
-                </form>
-            </div>
-        </header>
+        </div>
+
+        <script>
+            (function () {
+                var toggle = document.getElementById('toggle-sidebar');
+                var sidebar = document.getElementById('sidebar');
+                var backdrop = document.getElementById('sidebar-backdrop');
+
+                if (! toggle || ! sidebar || ! backdrop) return;
+
+                function closeMenu() {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.add('hidden');
+                    toggle.setAttribute('aria-expanded', 'false');
+                }
+
+                toggle.addEventListener('click', function () {
+                    var open = ! sidebar.classList.contains('-translate-x-full');
+                    sidebar.classList.toggle('-translate-x-full');
+                    backdrop.classList.toggle('hidden');
+                    toggle.setAttribute('aria-expanded', String(open));
+                });
+
+                backdrop.addEventListener('click', closeMenu);
+            })();
+        </script>
+    @else
+        <main class="min-h-svh flex items-center justify-center px-4">
+            @yield('content')
+        </main>
     @endauth
-
-    <main class="container mx-auto max-w-5xl px-5 py-9">
-        @if (session('status'))
-            <div class="alert-success mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="status">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        @yield('content')
-    </main>
 </body>
 </html>

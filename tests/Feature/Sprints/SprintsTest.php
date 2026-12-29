@@ -244,27 +244,28 @@ class SprintsTest extends TestCase
         $this->assertTrue($sprint->fresh()->items->contains($item->id));
     }
 
-    /** Delete planned sprint returns items to backlog with relative order. */
-    public function test_delete_planned_returns_items_to_backlog(): void
+    /** Delete planned sprint returns items to the top of the backlog, keeping relative order. */
+    public function test_delete_planned_returns_items_to_top_of_backlog(): void
     {
         $this->actingAs($this->pm);
 
-        $item1 = BacklogItem::query()->create([
+        // Pre-existing backlog items that must be shifted down to make room at the top.
+        $existing1 = BacklogItem::query()->create([
             'project_id' => $this->project->id,
             'key' => $this->project->key.'-1',
             'type' => ItemType::Story->value,
-            'title' => 'Item 1',
+            'title' => 'Existing 1',
             'description' => 'desc',
             'priority' => 'medium',
             'status' => ItemStatus::Todo->value,
             'order' => 0,
             'created_by' => $this->pm->id,
         ]);
-        $item2 = BacklogItem::query()->create([
+        $existing2 = BacklogItem::query()->create([
             'project_id' => $this->project->id,
             'key' => $this->project->key.'-2',
             'type' => ItemType::Task->value,
-            'title' => 'Item 2',
+            'title' => 'Existing 2',
             'description' => 'desc',
             'priority' => 'medium',
             'status' => ItemStatus::Todo->value,
@@ -272,15 +273,42 @@ class SprintsTest extends TestCase
             'created_by' => $this->pm->id,
         ]);
 
+        $item1 = BacklogItem::query()->create([
+            'project_id' => $this->project->id,
+            'key' => $this->project->key.'-3',
+            'type' => ItemType::Story->value,
+            'title' => 'Sprint Item 1',
+            'description' => 'desc',
+            'priority' => 'medium',
+            'status' => ItemStatus::Todo->value,
+            'order' => 5,
+            'created_by' => $this->pm->id,
+        ]);
+        $item2 = BacklogItem::query()->create([
+            'project_id' => $this->project->id,
+            'key' => $this->project->key.'-4',
+            'type' => ItemType::Task->value,
+            'title' => 'Sprint Item 2',
+            'description' => 'desc',
+            'priority' => 'medium',
+            'status' => ItemStatus::Todo->value,
+            'order' => 6,
+            'created_by' => $this->pm->id,
+        ]);
+
         $sprint = $this->createSprint('Sprint 1', '2027-01-02', '2027-01-15');
-        $sprint->items()->attach($item1->id, ['order' => 0]);
-        $sprint->items()->attach($item2->id, ['order' => 1]);
+        $sprint->items()->attach($item2->id, ['order' => 0]);
+        $sprint->items()->attach($item1->id, ['order' => 1]);
 
         $this->delete(route('projects.sprints.destroy', [$this->project, $sprint]))
             ->assertRedirect(route('projects.sprints', $this->project));
 
-        $this->assertSame(2, $item1->fresh()->order);
-        $this->assertSame(3, $item2->fresh()->order);
+        // Returned items land at the top, keeping their sprint relative order.
+        $this->assertSame(0, $item2->fresh()->order);
+        $this->assertSame(1, $item1->fresh()->order);
+        // Existing items shifted down to make room.
+        $this->assertSame(2, $existing1->fresh()->order);
+        $this->assertSame(3, $existing2->fresh()->order);
         $this->assertFalse($this->project->fresh()->sprints()->exists());
     }
 

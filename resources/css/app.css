@@ -1,9 +1,268 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-primary: #4f46e5;
+    --color-primary-hover: #4338ca;
+
+    --color-background: var(--color-background);
+    --color-card: var(--color-card);
+    --color-input: var(--color-input);
+    --color-border: var(--color-border);
+    --color-text: var(--color-text);
+    --color-muted: var(--color-muted);
+    --color-soft: var(--color-soft);
+    --color-soft-text: var(--color-soft-text);
+    --color-sidebar: var(--color-sidebar);
+
+    --radius-card: 0.75rem;
+}
+
+/* Design tokens. Light theme values first; dark theme overrides via [data-theme="dark"]. */
+:root {
+    --color-background: #f9fafb;
+    --color-card: #ffffff;
+    --color-input: #ffffff;
+    --color-border: #e5e7eb;
+    --color-text: #111827;
+    --color-muted: #6b7280;
+    --color-soft: #f3f4f6;
+    --color-soft-text: #111827;
+    --color-sidebar: #1e1b4b;
+    --color-dot: #cbd5e1;
+
+    color-scheme: light;
+}
+
+[data-theme="dark"] {
+    --color-background: #0f1220;
+    --color-card: #181c2e;
+    --color-input: #13172a;
+    --color-border: #2b3048;
+    --color-text: #eef0fa;
+    --color-muted: #a7aec6;
+    --color-soft: #262b52;
+    --color-soft-text: #c7d2fe;
+    --color-sidebar: #14122f;
+    --color-dot: #3a4163;
+
+    color-scheme: dark;
+}
+
+/* Project keys: lighter in dark mode for better contrast. */
+.text-project-key {
+    color: #4f46e5;
+}
+
+[data-theme="dark"] .text-project-key {
+    color: #a5b4fc;
+}
+
+/* Project card grid: responsive cards replacing the old table. */
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.project-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-card);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.project-card-body {
+    padding: 1rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.project-card-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.project-card-key {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 700;
+    font-size: 0.875rem;
+}
+
+.project-card-name {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.project-card-name:hover {
+    color: var(--color-primary);
+}
+
+.project-card-objective {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    line-height: 1.4;
+    margin: 0;
+}
+
+.project-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.75rem;
+}
+
+.project-card-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--color-muted);
+}
+
+/* Theme toggle icons: shown/hidden with CSS only so both SVGs stay in the DOM.
+   The JS must not touch the button's text or innerHTML, or it would delete them. */
+.icon-sun { display: none; flex-shrink: 0; }
+.icon-moon { display: block; flex-shrink: 0; }
+[data-theme="dark"] .icon-sun { display: block; flex-shrink: 0; }
+[data-theme="dark"] .icon-moon { display: none; flex-shrink: 0; }
+
+/* Visible keyboard focus for every interactive element: a 1px primary border
+   with a soft glow, replacing the thick outline. */
+:focus-visible {
+    outline: none;
+    border: 1px solid #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+}
+
+/* Shared components */
+.alert-success,
+.alert-error {
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.alert-success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+.alert-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+[data-theme="dark"] .alert-success {
+    background: rgba(22, 101, 52, 0.15);
+    border-color: rgba(74, 222, 128, 0.45);
+    color: #86efac;
+}
+
+[data-theme="dark"] .alert-error {
+    background: rgba(153, 27, 27, 0.15);
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fecaca;
+}
+
+.empty-state {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--color-muted);
+}
+
+.card {
+    border-radius: var(--radius-card);
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.sidebar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.page-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+/* Section title above project-scoped sidebar links */
+.sidebar-section-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+/* Table headers and dense data tables */
+.data-table th {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+}
+
+.data-table td, .data-table th {
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+}
+
+.data-table tbody tr {
+    transition: background-color 0.1s;
+}
+
+/* Badge used across the app */
+.badge-pill {
+    display: inline-block;
+    padding: 0.125rem 0.55rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Active-state dot inside sidebar links */
+.sidebar-link-indicator {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: var(--color-primary);
+}
+
+/* Sign-in page (guest-only). */
+.login-card {
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+}
+
+.bg-dot-pattern {
+    /* Subtle dotted pattern on the sign-in background. */
+    background-image: radial-gradient(var(--color-dot) 1px, transparent 1px);
+    background-size: 20px 20px;
 }

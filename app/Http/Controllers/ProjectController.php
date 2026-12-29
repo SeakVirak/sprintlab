@@ -23,6 +23,10 @@ class ProjectController extends Controller
     {
         Gate::authorize('viewAny', Project::class);
 
+        if ($request->boolean('select_project')) {
+            session()->flash('status', 'Select a project first.');
+        }
+
         $projects = Project::query()
             ->visibleTo($request->user())
             ->with('creator')

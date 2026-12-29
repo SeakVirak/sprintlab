@@ -51,6 +51,46 @@ Record each AI session here (goal, prompt, what the agent did, and what you fixe
 - **What I fixed or rejected:**
   - Changed PMS-1 and PMS-2 from Done to In review, moved the docs work under PMS-2, and added the missing tickets PMS-3 to PMS-7.
 
+## PMS-3 — Backlog (Section C)
+
+- **Date:** not recorded
+- **Branch:** `PMS-3-backlog`
+- **Status:** Committed (`ad87059`) and pushed; teammate review not recorded
+- **Goal:** Implement the product backlog: item types (Epic, Story, Task, Bug), item keys, item fields, Epic parent links, and drag-and-drop reordering.
+- **Prompt:** not recorded
+- **What the agent did:**
+  - Added enums `ItemType`, `ItemStatus` and `ItemPriority`.
+  - Added the `BacklogItem` model and factory, `BacklogPolicy`, `BacklogItemService`, `BacklogController`, and Form Requests in `app/Http/Requests/BacklogItems/`.
+  - Added migrations for the `backlog_items` table and the project's next item number.
+  - Added backlog views, routes and project navigation updates.
+  - Added tests in `tests/Feature/BacklogItems/` and `tests/Unit/ItemEnumsTest.php`.
+  - Added `docs/backlog.md` and `docs/database.md` updates.
+- **What I fixed or rejected:**
+  - Found later (PMS-4): `BacklogPolicy::update` lets a Product Owner edit items in projects they do not belong to. Not fixed in PMS-3.
+
+---
+
+## PMS-4 — Board (Section D)
+
+- **Date:** not recorded
+- **Branch:** `PMS-4-board` (created from `PMS-3-backlog`)
+- **Status:** Committed and pushed; teammate review not recorded
+- **Goal:** Implement the Kanban board: four columns, WIP limits, drag-and-drop moves with history, `started_at`, `done_at`, `reopened_count`, card age in working days, and blocked cards.
+- **Prompt:**
+  > Ticket: PMS-4-board (Section D, Board only). Read AGENTS.md and Section D, confirm the git state, show a plan and wait for approval. Enforce permissions and moving rules on the server, add tests, run tests and Pint, and do not commit, push or merge.
+  >
+  > *(Approved with conditions: Product Owner must be a project member to move or block cards; allow moves between any two different statuses unless Section D requires an order; same-column drop creates no history.)*
+- **What the agent did:**
+  - Added the board view and controller, `BoardService`, `BoardPolicy`, move and block Form Requests, and the `BoardMoveHistory` model.
+  - Added native drag-and-drop with a status dropdown as fallback.
+  - Added a WIP limit form (`ProjectWipLimitsController`, `UpdateProjectWipLimitsRequest`).
+  - Added board, service and WIP limit tests.
+- **What I fixed or rejected:**
+  - `unblock()` was missing the Product Owner membership check; move, block and unblock now share `BoardPolicy`.
+  - There was no way to set WIP limits; added the form.
+  - Removed the Done column limit input; the server ignores a submitted Done limit.
+- **Verification:** `php artisan test` → 103 passed, 459 assertions (before the Done input removal; 103 passed after); Pint passed.
+
 ## PMS-5 — Sprints (Section E)
 
 - **Date:** 2026-12-28

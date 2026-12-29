@@ -108,7 +108,7 @@ class BacklogItem extends Model
         $days = 0;
         $current = clone $from;
 
-        while ($current <= $to) {
+        while ($current < $to) {
             if ($current->dayOfWeek >= 1 && $current->dayOfWeek <= 5) {
                 $days++;
             }

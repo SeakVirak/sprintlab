@@ -244,6 +244,38 @@ class BacklogTest extends TestCase
         $this->assertSame('Edited by assignee', $item->fresh()->title);
     }
 
+    /** Product Owner can update an item in a project they belong to. */
+    public function test_product_owner_can_update_item_in_own_project(): void
+    {
+        $item = $this->createItem('Editable', ['created_by' => $this->pm->id]);
+
+        $this->actingAs($this->po)
+            ->patch(route('projects.backlog.update', [$this->project, $item]), [
+                'title' => 'Edited by PO',
+            ])
+            ->assertRedirect(route('projects.backlog', $this->project));
+
+        $this->assertSame('Edited by PO', $item->fresh()->title);
+    }
+
+    /** Product Owner cannot update an item in a project they do not belong to. */
+    public function test_product_owner_cannot_update_item_in_another_project(): void
+    {
+        $otherProject = Project::factory()->create(['created_by' => $this->admin->id]);
+        $item = BacklogItem::factory()->forProject($otherProject, $this->admin)->create([
+            'key' => $otherProject->key.'-1',
+            'title' => 'Foreign item',
+        ]);
+
+        $this->actingAs($this->po)
+            ->patch(route('projects.backlog.update', [$otherProject, $item]), [
+                'title' => 'Hacked',
+            ])
+            ->assertForbidden();
+
+        $this->assertSame('Foreign item', $item->fresh()->title);
+    }
+
     /** Updating an item that belongs to a completed sprint is rejected (read-only). */
     public function test_update_item_in_completed_sprint_is_rejected(): void
     {

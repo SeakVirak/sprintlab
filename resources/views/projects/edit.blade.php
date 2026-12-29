@@ -3,44 +3,36 @@
 @section('title', "Edit {$project->key} — SprintLab")
 
 @section('content')
-    <div class="page-header mb-5 flex flex-wrap items-start justify-between gap-4">
+    <div class="page-header mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-            <h1 class="page-title text-2xl font-bold text-slate-900">Edit {{ $project->key }} — {{ $project->name }}</h1>
-            <p class="muted mt-1 text-sm text-slate-500">
-                Project key <span class="mono font-mono font-semibold text-slate-700">{{ $project->key }}</span> is locked so future item keys stay consistent.
+            <h1 class="page-title">Edit {{ $project->key }} — {{ $project->name }}</h1>
+            <p class="muted mt-1 text-sm text-muted">
+                Project key <span class="mono font-mono font-semibold text-muted">{{ $project->key }}</span> is locked so future item keys stay consistent.
             </p>
         </div>
-        <a href="{{ route('projects.show', $project) }}" class="btn btn-outline inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+        <a href="{{ route('projects.show', $project) }}" class="rounded-lg border border-border bg-input px-4 py-2 text-sm font-semibold text-muted shadow-sm hover:bg-soft">
             Back to project
         </a>
     </div>
 
-    <div class="card rounded-xl border border-slate-200 bg-white p-7 shadow-sm">
-        @if ($errors->any())
-            <div class="alert-error mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
-                @foreach ($errors->all() as $error)
-                    <div>{{ $error }}</div>
-                @endforeach
-            </div>
-        @endif
-
+    <div class="card rounded-xl border border-border bg-card p-6 shadow-sm">
         <form method="POST" action="{{ route('projects.update', $project) }}" id="project-edit-form" class="space-y-4">
             @csrf
             @method('PUT')
 
             <div class="grid-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="field">
-                    <label class="mb-1.5 block text-sm font-medium text-slate-700">Project key</label>
+                    <label class="mb-1.5 block text-sm font-medium text-muted">Project key</label>
                     <input
                         type="text"
                         value="{{ $project->key }}"
                         disabled
-                        class="mono w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 font-mono text-sm font-semibold text-slate-600"
+                        class="mono w-full rounded-lg border border-border bg-soft px-3 py-2 font-mono text-sm font-semibold text-muted"
                     >
                 </div>
 
                 <div class="field">
-                    <label for="name" class="mb-1.5 block text-sm font-medium text-slate-700">Project name</label>
+                    <label for="name" class="mb-1.5 block text-sm font-medium text-muted">Project name</label>
                     <input
                         id="name"
                         name="name"
@@ -48,26 +40,26 @@
                         value="{{ old('name', $project->name) }}"
                         maxlength="120"
                         required
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        class="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm focus:border-primary"
                     >
                 </div>
             </div>
 
             <div class="field">
-                <label for="objective" class="mb-1.5 block text-sm font-medium text-slate-700">Objective</label>
+                <label for="objective" class="mb-1.5 block text-sm font-medium text-muted">Objective</label>
                 <textarea
                     id="objective"
                     name="objective"
                     rows="3"
                     maxlength="2000"
                     required
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    class="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm focus:border-primary"
                 >{{ old('objective', $project->objective) }}</textarea>
             </div>
 
             <div class="grid-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="field">
-                    <label for="team_size" class="mb-1.5 block text-sm font-medium text-slate-700">Team size</label>
+                    <label for="team_size" class="mb-1.5 block text-sm font-medium text-muted">Team size</label>
                     <input
                         id="team_size"
                         name="team_size"
@@ -76,12 +68,12 @@
                         max="500"
                         value="{{ old('team_size', $project->team_size) }}"
                         required
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        class="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm focus:border-primary"
                     >
                 </div>
 
                 <div class="field">
-                    <label for="duration_weeks" class="mb-1.5 block text-sm font-medium text-slate-700">Duration (weeks)</label>
+                    <label for="duration_weeks" class="mb-1.5 block text-sm font-medium text-muted">Duration (weeks)</label>
                     <input
                         id="duration_weeks"
                         name="duration_weeks"
@@ -90,19 +82,19 @@
                         max="260"
                         value="{{ old('duration_weeks', $project->duration_weeks) }}"
                         required
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        class="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm focus:border-primary"
                     >
                 </div>
             </div>
 
             <div class="grid-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="field">
-                    <label for="has_external_customer" class="mb-1.5 block text-sm font-medium text-slate-700">External customer?</label>
+                    <label for="has_external_customer" class="mb-1.5 block text-sm font-medium text-muted">External customer?</label>
                     <select
                         id="has_external_customer"
                         name="has_external_customer"
                         required
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        class="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm focus:border-primary"
                     >
                         <option value="0" @selected(old('has_external_customer', $project->has_external_customer ? '1' : '0') === '0')>No</option>
                         <option value="1" @selected(old('has_external_customer', $project->has_external_customer ? '1' : '0') === '1')>Yes</option>
@@ -110,12 +102,12 @@
                 </div>
 
                 <div class="field">
-                    <label for="has_contract" class="mb-1.5 block text-sm font-medium text-slate-700">Contract?</label>
+                    <label for="has_contract" class="mb-1.5 block text-sm font-medium text-muted">Contract?</label>
                     <select
                         id="has_contract"
                         name="has_contract"
                         required
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        class="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm focus:border-primary"
                     >
                         <option value="0" @selected(old('has_contract', $project->has_contract ? '1' : '0') === '0')>No</option>
                         <option value="1" @selected(old('has_contract', $project->has_contract ? '1' : '0') === '1')>Yes</option>
@@ -125,12 +117,12 @@
 
             <div class="grid-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="field">
-                    <label for="criticality" class="mb-1.5 block text-sm font-medium text-slate-700">Criticality</label>
+                    <label for="criticality" class="mb-1.5 block text-sm font-medium text-muted">Criticality</label>
                     <select
                         id="criticality"
                         name="criticality"
                         required
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        class="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm focus:border-primary"
                     >
                         @foreach ($criticalities as $criticality)
                             <option
@@ -144,11 +136,11 @@
                 </div>
 
                 <div class="field">
-                    <label for="profile" class="mb-1.5 block text-sm font-medium text-slate-700">Profile (leave blank to keep current)</label>
+                    <label for="profile" class="mb-1.5 block text-sm font-medium text-muted">Profile (leave blank to keep current)</label>
                     <select
                         id="profile"
                         name="profile"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        class="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm focus:border-primary"
                     >
                         <option value="" @selected(old('profile', '') === '')>Keep current ({{ $project->profile->label() }})</option>
                         @foreach ($profiles as $profile)
@@ -168,10 +160,10 @@
             </div>
 
             <div class="actions flex flex-wrap items-center gap-3 pt-1">
-                <button type="submit" class="btn btn-primary-inline inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+                <button type="submit" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary-hover">
                     Save changes
                 </button>
-                <a href="{{ route('projects.show', $project) }}" class="btn btn-outline inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                <a href="{{ route('projects.show', $project) }}" class="rounded-lg border border-border bg-input px-4 py-2 text-sm font-semibold text-muted shadow-sm hover:bg-soft">
                     Cancel
                 </a>
             </div>
